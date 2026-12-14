@@ -7,7 +7,9 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 
-if (!fs.existsSync(UPLOAD_DIR)) {
+const isServerless = Boolean(process.env.VERCEL);
+
+if (!isServerless && !fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
 
@@ -17,15 +19,17 @@ const mimeToExt = {
   'image/webp': 'webp',
 };
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const ext = mimeToExt[file.mimetype] || 'jpg';
-    const stamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
-    const rand = crypto.randomBytes(4).toString('hex');
-    cb(null, `turf-${stamp}-${rand}.${ext}`);
-  },
-});
+const storage = isServerless
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+      filename: (_req, file, cb) => {
+        const ext = mimeToExt[file.mimetype] || 'jpg';
+        const stamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+        const rand = crypto.randomBytes(4).toString('hex');
+        cb(null, `turf-${stamp}-${rand}.${ext}`);
+      },
+    });
 
 export const uploadTurfImage = multer({
   storage,
@@ -37,3 +41,14 @@ export const uploadTurfImage = multer({
     cb(null, true);
   },
 });
+
+export function resolveUploadedImagePath(file) {
+  if (!file) return null;
+  if (file.filename) {
+    return `assets/images/uploads/${file.filename}`;
+  }
+  if (file.buffer) {
+    return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+  }
+  return null;
+}

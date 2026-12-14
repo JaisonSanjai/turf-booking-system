@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import pool from '../config/db.js';
 import { requireAdmin, signToken } from '../middleware/auth.js';
 import { formatTime12h, generateDefaultSlotsForTurf, getNowIST } from '../utils/helpers.js';
-import { uploadTurfImage } from '../utils/upload.js';
+import { resolveUploadedImagePath, uploadTurfImage } from '../utils/upload.js';
 
 const router = Router();
 
@@ -118,7 +118,7 @@ router.post('/turfs', requireAdmin, uploadTurfImage.single('turf_image'), async 
       return res.status(400).json({ ok: false, error: 'Closing time must be later than opening time.' });
     }
 
-    const imagePath = req.file ? `assets/images/uploads/${req.file.filename}` : 'assets/images/turf-1.jpg';
+    const imagePath = resolveUploadedImagePath(req.file) || 'assets/images/turf-1.jpg';
 
     const [insRes] = await pool.query(
       `INSERT INTO turfs (
@@ -182,7 +182,7 @@ router.put('/turfs/:id', requireAdmin, uploadTurfImage.single('turf_image'), asy
       return res.status(400).json({ ok: false, error: 'Closing time must be later than opening time.' });
     }
 
-    const imagePath = req.file ? `assets/images/uploads/${req.file.filename}` : existingRows[0].image_path;
+    const imagePath = resolveUploadedImagePath(req.file) || existingRows[0].image_path;
 
     await pool.query(
       `UPDATE turfs

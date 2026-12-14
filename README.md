@@ -39,6 +39,10 @@ npm start
 ```
 Serves both the API and the compiled React `client/dist` bundle from `http://localhost:5000`.
 
+### 4. Deploy on Vercel
+- `vercel.json` builds `client/` into `client/dist` and routes `/api/*` to the serverless Express entrypoint `api/index.js`.
+- If cloud MySQL env vars (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`) are set in Vercel Project Settings, it connects to your cloud MySQL database; if `DB_HOST` is omitted on Vercel, an automatic in-memory demo store powers the preview immediately.
+
 ---
 
 ## Default Testing Credentials

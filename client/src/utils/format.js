@@ -45,6 +45,9 @@ export function parseFacilities(facilitiesStr) {
 
 export function turfImageUrl(imagePath) {
   if (!imagePath) return '/assets/images/turf-1.jpg';
+  if (String(imagePath).startsWith('data:') || /^https?:\/\//i.test(String(imagePath))) {
+    return imagePath;
+  }
   const clean = String(imagePath).replace(/\\/g, '/').replace(/^\/+/, '');
   return `/${clean}`;
 }
