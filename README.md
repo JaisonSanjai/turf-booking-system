@@ -1,4 +1,4 @@
-# Turf Booking System
+# Turf Booking System (React.js + Express + MySQL)
 
 **Academic Project — II B.Voc (Software Development & System Administration)**
 - **Institution:** St. Joseph's College (Autonomous), Tiruchirappalli - 620 002
@@ -8,101 +8,49 @@
 
 ---
 
-## Abstract
+## Tech Stack
 
-The **Turf Booking System** is a database-driven web application designed to allow users to book sports turfs online 24/7. It enables customers to check real-time turf availability, select preferred dates, playing durations, and time slots, complete simulated online/UPI/cash payments, and receive instant printable confirmations. Administrators can manage turfs, images, pricing, time slots, bookings, customers, payments, and automated reports through a protected admin dashboard.
-
----
-
-## Existing System vs. Proposed System
-
-### Existing System Limitations
-- Manual bookings via phone calls, WhatsApp messages, and physical registers
-- High chance of double bookings and human errors
-- Time-consuming availability verification with no real-time updates
-- Difficult record maintenance and limited payment options
-
-### Proposed System Advantages
-- Online booking available **24/7**
-- **Real-time slot availability** backed by MySQL
-- **Prevents double bookings** using InnoDB row locks (`FOR UPDATE`) and a database unique constraint (`uq_active_booking_slot`)
-- **Simulated payment options** (UPI, Online Payment Simulation, Cash at Venue) with transaction references
-- **Easy booking management** for customers and administrators
-- **Reduces paperwork** with printable receipts and automatic CSV/printable report generation
+- **Frontend:** React.js 18 (Vite, React Router v6, Lucide Icons, Custom Responsive Dark Navy & Emerald CSS3)
+- **Backend:** Node.js + Express.js REST API (JWT Authentication, Bcrypt Password Hashing, Multer Image Uploads)
+- **Database:** MySQL / MariaDB (`mysql2/promise` with parameterized queries & InnoDB row locking)
+- **Database Tool:** XAMPP MySQL + phpMyAdmin
 
 ---
 
-## Hardware & Software Requirements
+## Quick Setup & Run Instructions
 
-### Hardware Requirements
-- **Processor:** Intel Core i3 or above
-- **RAM:** 4 GB (8 GB recommended)
-- **Storage:** 250 GB HDD or 128 GB SSD
-- **Monitor:** 1366×768 or higher
-- **Peripherals:** Keyboard and Mouse
-- **Network:** Internet / Localhost connection
+### 1. Start MySQL & Import Database
+1. Start **MySQL** in **XAMPP Control Panel** (`C:\xampp\xampp-control.exe`).
+2. Open `http://localhost/phpmyadmin` and import `database/turf_booking_system.sql` (or run via MySQL CLI).
+3. Configure database credentials in `server/.env` if needed (copy `server/.env.example` — defaults to `127.0.0.1:3306`, user `root`, empty password, DB `turf_booking_system`).
 
-### Software Requirements
-- **Operating System:** Windows 10/11 or Linux
-- **Frontend:** HTML5, CSS3, JavaScript (Vanilla)
-- **Backend:** PHP (8.x recommended via XAMPP)
-- **Database:** MySQL / MariaDB
-- **Web Server:** XAMPP (Apache + MySQL)
-- **Database Tool:** phpMyAdmin
-- **Browser:** Google Chrome, Microsoft Edge, or Mozilla Firefox
+### 2. Install Dependencies & Launch
+```bash
+npm run install:all
+npm run dev
+```
+- **React Frontend (Vite):** `http://localhost:5173`
+- **Express API Server:** `http://localhost:5000`
 
----
-
-## XAMPP Installation & Setup Instructions
-
-1. **Install & Start XAMPP**
-   - Download and install XAMPP for Windows (`https://www.apachefriends.org`).
-   - Open **XAMPP Control Panel** and click **Start** on both **Apache** and **MySQL**.
-
-2. **Place Project in `htdocs`**
-   - Copy the entire `turf-booking-system` folder into:
-     ```text
-     C:\xampp\htdocs\turf-booking-system
-     ```
-
-3. **Create & Import Database via phpMyAdmin**
-   - Open `http://localhost/phpmyadmin` in your browser.
-   - Click the **Import** tab at the top.
-   - Choose `C:\xampp\htdocs\turf-booking-system\database\turf_booking_system.sql`.
-   - Click **Go / Import**. This automatically creates the `turf_booking_system` database, all 6 tables (`users`, `admins`, `turfs`, `turf_slots`, `bookings`, `payments`), constraints, and sample Tiruchirappalli turfs, slots, users, and bookings.
-
-4. **Verify Database Configuration**
-   - Open `config/database.php` and ensure credentials match your XAMPP MySQL settings (default XAMPP values are already configured):
-     - Host: `127.0.0.1`
-     - User: `root`
-     - Password: `""` (empty)
-     - Database: `turf_booking_system`
-
-5. **Launch Application**
-   - User Website: `http://localhost/turf-booking-system/`
-   - Admin Panel: `http://localhost/turf-booking-system/admin/login.php`
+### 3. Production Build (Single Server)
+```bash
+npm run build
+npm start
+```
+Serves both the API and the compiled React `client/dist` bundle from `http://localhost:5000`.
 
 ---
 
 ## Default Testing Credentials
 
-### Admin Login (`admin/login.php`)
-- **Username:** `admin` (or `admin@turfbooking.com`)
-- **Password:** `admin123`
-
-### Demo Customer Login (`login.php`)
-- **Email:** `arjun@example.com`
-- **Password:** `user123`
-
-*(You can also register any new player account via `register.php`.)*
+- **Admin Panel (`/admin/login`):** Username `admin` (or `admin@turfbooking.com`) / Password `admin123`
+- **Demo Player (`/login`):** Email `arjun@example.com` / Password `user123`
 
 ---
 
-## Database Tables (`turf_booking_system`)
+## Key Features Implemented
 
-1. `users` — Registered customer accounts (`password_hash` via bcrypt, status control)
-2. `admins` — Separate administrator accounts
-3. `turfs` — Turf arenas, sport types, locations, facilities, hourly pricing, images
-4. `turf_slots` — Per-turf hourly slots (`start_time`, `end_time`, active toggle)
-5. `bookings` — Reservations with `uq_active_booking_slot` preventing duplicate active slot bookings
-6. `payments` — Simulated UPI, Cash, and Online payment records with unique `transaction_ref`
+- **User Module:** Registration, Login, Dashboard, Search & Filter Turfs, Turf Details with Live Slots, Real-Time Slot Booking, Automatic Price Calculation, Booking History, Instant Cancellation (releases slot in MySQL), Printable Confirmation Receipt.
+- **Double-Booking Prevention:** Atomic MySQL transactions (`FOR UPDATE`) + database constraint (`uq_active_booking_slot`) across single and multi-hour durations.
+- **Simulated Payment Module:** UPI Payment, Cash at Venue, and Online Payment Simulation (including success/failure testing) with unique `transaction_ref`.
+- **Admin Module:** Separate Admin Login, 7-KPI Dashboard, Add/Edit/Delete Turf + Image Upload, Manage Time Slots, Confirm/Cancel Bookings, Manage Customers (Activate/Block), Manage Payments (Paid/Refunded), Date-Range Reports + Print + CSV Export.

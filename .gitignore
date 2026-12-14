@@ -1,3 +1,14 @@
+# Dependencies & build output
+node_modules/
+client/node_modules/
+server/node_modules/
+client/dist/
+
+# Environment & logs
+.env
+server/.env
+*.log
+
 # OS & IDE files
 .DS_Store
 Thumbs.db
@@ -5,9 +16,6 @@ desktop.ini
 .vscode/
 .idea/
 
-# Uploaded runtime turf images (keep directory tracked)
-assets/images/uploads/*
-!assets/images/uploads/.gitkeep
-
-# Temporary logs
-*.log
+# Runtime uploaded turf images (keep directory tracked)
+server/uploads/*
+!server/uploads/.gitkeep
